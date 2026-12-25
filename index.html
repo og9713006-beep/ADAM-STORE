@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>ADAM للملابس | المتجر الرسمي</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
@@ -19,6 +19,11 @@
     .charcoal-bg { background-color: #18181b; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .admin-scroll { -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+    .tap { touch-action: manipulation; }
+    /* 16px keeps iOS Safari from zooming when a field gets focus */
+    input, select, textarea { font-size: 16px; }
+    @media (min-width: 640px) { input, select, textarea { font-size: 14px; } }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -38,13 +43,13 @@
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openCart()" class="relative bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-xl flex items-center gap-2 transition">
+        <button onclick="openCart()" class="relative bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-xl flex items-center gap-2 transition tap">
           <i data-lucide="shopping-bag" class="w-5 h-5 gold-text"></i>
           <span class="hidden sm:inline text-sm font-semibold">السلة</span>
           <span id="cartBadge" class="absolute -top-1.5 -left-1.5 gold-bg text-zinc-950 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center">0</span>
         </button>
 
-        <button id="adminBtn" onclick="openAdminGate()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-xl flex items-center gap-2 transition border border-zinc-700">
+        <button id="adminBtn" onclick="openAdminGate()" class="bg-zinc-800 hover:bg-zinc-700 px-3 py-2 rounded-xl flex items-center gap-2 transition border border-zinc-700 tap">
           <i data-lucide="lock" class="w-4 h-4 gold-text"></i>
           <span class="hidden sm:inline text-sm font-semibold">إدارة المتجر</span>
         </button>
@@ -61,7 +66,7 @@
       <p class="text-zinc-300 max-w-xl mx-auto text-sm sm:text-base mb-6">تصفح أحدث الموديلات الرجالي والحريمي والأطفالي واطلب قطعتك بكود المنتج مباشرة عبر الواتساب.</p>
       <div class="max-w-lg mx-auto relative">
         <i data-lucide="search" class="w-5 h-5 text-zinc-400 absolute right-4 top-1/2 -translate-y-1/2"></i>
-        <input id="searchInput" type="text" oninput="renderProducts()" placeholder="ابحث باسم القطعة أو كود المنتج (SKU)..." class="w-full bg-white text-zinc-900 rounded-2xl py-3.5 pr-12 pl-4 text-sm font-semibold shadow-xl focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
+        <input id="searchInput" type="text" oninput="renderProducts()" placeholder="ابحث باسم القطعة أو كود المنتج (SKU)..." class="w-full bg-white text-zinc-900 rounded-2xl py-3.5 pr-12 pl-4 font-semibold shadow-xl focus:outline-none focus:ring-2 focus:ring-[#c5a059]" />
       </div>
     </div>
   </section>
@@ -96,15 +101,18 @@
 
   <!-- Quick View Modal -->
   <div id="quickViewModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal('quickViewModal')">
-    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl grid sm:grid-cols-2">
-      <div class="bg-zinc-100 flex items-center justify-center max-h-96 sm:max-h-full">
-        <img id="qvImg" src="" alt="" class="w-full h-full object-cover" />
+    <div class="bg-white rounded-3xl max-w-2xl w-full overflow-hidden shadow-2xl grid sm:grid-cols-2 max-h-[92vh] overflow-y-auto admin-scroll">
+      <div class="bg-zinc-100 flex flex-col">
+        <div class="flex items-center justify-center flex-1">
+          <img id="qvImg" src="" alt="" class="w-full max-h-96 sm:max-h-none object-cover" />
+        </div>
+        <div id="qvThumbs" class="flex gap-2 p-2 bg-white/70"></div>
       </div>
       <div class="p-6 flex flex-col justify-between">
         <div>
           <div class="flex items-start justify-between gap-2 mb-2">
             <span id="qvSku" class="text-xs font-extrabold gold-bg text-zinc-950 px-2.5 py-1 rounded-lg"></span>
-            <button onclick="closeModal('quickViewModal')" class="text-zinc-400 hover:text-zinc-800"><i data-lucide="x" class="w-5 h-5"></i></button>
+            <button onclick="closeModal('quickViewModal')" class="text-zinc-400 hover:text-zinc-800 tap"><i data-lucide="x" class="w-5 h-5"></i></button>
           </div>
           <h3 id="qvName" class="text-xl font-extrabold text-zinc-900 mb-1"></h3>
           <p id="qvCats" class="text-xs font-semibold text-zinc-500 mb-3"></p>
@@ -112,7 +120,7 @@
           <p id="qvDesc" class="text-sm text-zinc-600 mb-4"></p>
           <div id="qvSizes" class="flex flex-wrap gap-2 mb-4"></div>
         </div>
-        <button id="qvAddBtn" class="w-full charcoal-bg hover:bg-zinc-800 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition">
+        <button id="qvAddBtn" class="w-full charcoal-bg hover:bg-zinc-800 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition tap">
           <i data-lucide="shopping-cart" class="w-4 h-4 gold-text"></i> إضافة للسلة
         </button>
       </div>
@@ -124,19 +132,19 @@
     <div class="bg-white w-full max-w-md h-full flex flex-col shadow-2xl">
       <div class="p-4 border-b flex items-center justify-between charcoal-bg text-white">
         <h3 class="font-bold flex items-center gap-2"><i data-lucide="shopping-bag" class="w-5 h-5 gold-text"></i> سلة المشتريات</h3>
-        <button onclick="closeModal('cartModal')"><i data-lucide="x" class="w-5 h-5"></i></button>
+        <button onclick="closeModal('cartModal')" class="tap"><i data-lucide="x" class="w-5 h-5"></i></button>
       </div>
-      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3"></div>
+      <div id="cartItems" class="flex-1 overflow-y-auto p-4 space-y-3 admin-scroll"></div>
       <div class="p-4 border-t bg-zinc-50 space-y-3">
-        <input id="custName" type="text" placeholder="اسم العميل (اختياري)" class="w-full border rounded-xl px-3 py-2 text-sm" />
-        <input id="custPhone" type="tel" placeholder="رقم هاتف العميل (اختياري)" class="w-full border rounded-xl px-3 py-2 text-sm" />
+        <input id="custName" type="text" placeholder="اسم العميل (اختياري)" class="w-full border rounded-xl px-3 py-2" />
+        <input id="custPhone" type="tel" placeholder="رقم هاتف العميل (اختياري)" class="w-full border rounded-xl px-3 py-2" />
         <div class="flex justify-between text-sm text-zinc-600">
           <span>الشحن:</span><span id="cartShipping">0 ج.م</span>
         </div>
         <div class="flex justify-between text-lg font-extrabold">
           <span>الإجمالي:</span><span id="cartTotal" class="gold-text">0 ج.م</span>
         </div>
-        <button onclick="checkoutWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition">
+        <button onclick="checkoutWhatsApp()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl flex items-center justify-center gap-2 transition tap">
           <i data-lucide="message-circle" class="w-5 h-5"></i> تأكيد الطلب عبر واتساب
         </button>
       </div>
@@ -153,104 +161,165 @@
       <p class="text-xs text-zinc-500 mb-4">أدخل رمز الدخول للوصول إلى لوحة التحكم</p>
       <input id="pinInput" type="password" inputmode="numeric" onkeydown="if(event.key==='Enter') verifyPin()" placeholder="••••" class="w-full text-center tracking-[0.5em] text-xl font-bold border-2 border-zinc-200 rounded-xl py-3 mb-3 focus:outline-none focus:border-[#c5a059]" />
       <p id="pinError" class="hidden text-xs text-red-600 font-bold mb-3">الرمز السري غير صحيح</p>
-      <button onclick="verifyPin()" class="w-full charcoal-bg text-white font-bold py-3 rounded-xl hover:bg-zinc-800 transition">دخول</button>
+      <button onclick="verifyPin()" class="w-full charcoal-bg text-white font-bold py-3 rounded-xl hover:bg-zinc-800 transition tap">دخول</button>
     </div>
   </div>
 
   <!-- Admin Dashboard Modal -->
-  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-2 sm:p-4">
-    <div class="bg-white rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden shadow-2xl">
-      <div class="charcoal-bg text-white px-5 py-4 flex items-center justify-between">
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-stretch sm:items-center justify-center sm:p-4">
+    <div class="bg-white w-full max-w-5xl flex flex-col overflow-hidden shadow-2xl h-[100dvh] sm:h-auto sm:max-h-[92vh] sm:rounded-3xl">
+
+      <div class="charcoal-bg text-white px-4 sm:px-5 py-3 flex items-center justify-between shrink-0">
         <h3 class="font-extrabold flex items-center gap-2"><i data-lucide="layout-dashboard" class="w-5 h-5 gold-text"></i> لوحة تحكم ADAM</h3>
-        <button onclick="closeModal('adminModal')" class="text-zinc-300 hover:text-white"><i data-lucide="x" class="w-6 h-6"></i></button>
+        <button onclick="closeModal('adminModal')" class="text-zinc-300 hover:text-white tap p-1"><i data-lucide="x" class="w-6 h-6"></i></button>
       </div>
 
       <!-- Tabs -->
-      <div class="flex border-b bg-zinc-50 overflow-x-auto no-scrollbar">
-        <button onclick="switchAdminTab('products')" class="admin-tab px-5 py-3 text-sm font-bold border-b-2 gold-border" data-tab="products">المنتجات والمخزون</button>
-        <button onclick="switchAdminTab('orders')" class="admin-tab px-5 py-3 text-sm font-bold text-zinc-500 border-b-2 border-transparent" data-tab="orders">الطلبات</button>
-        <button onclick="switchAdminTab('settings')" class="admin-tab px-5 py-3 text-sm font-bold text-zinc-500 border-b-2 border-transparent" data-tab="settings">الإعدادات</button>
+      <div class="flex border-b bg-zinc-50 overflow-x-auto no-scrollbar shrink-0">
+        <button onclick="switchAdminTab('products')" class="admin-tab px-4 sm:px-5 py-3 text-sm font-bold border-b-2 gold-border whitespace-nowrap tap" data-tab="products">المنتجات</button>
+        <button onclick="switchAdminTab('sales')" class="admin-tab px-4 sm:px-5 py-3 text-sm font-bold text-zinc-500 border-b-2 border-transparent whitespace-nowrap tap" data-tab="sales">المبيعات</button>
+        <button onclick="switchAdminTab('orders')" class="admin-tab px-4 sm:px-5 py-3 text-sm font-bold text-zinc-500 border-b-2 border-transparent whitespace-nowrap tap" data-tab="orders">الطلبات</button>
+        <button onclick="switchAdminTab('settings')" class="admin-tab px-4 sm:px-5 py-3 text-sm font-bold text-zinc-500 border-b-2 border-transparent whitespace-nowrap tap" data-tab="settings">الإعدادات</button>
       </div>
 
-      <div class="flex-1 overflow-y-auto p-4 sm:p-6">
-        <!-- Products Tab -->
-        <div id="tab-products" class="space-y-6">
+      <div class="flex-1 overflow-y-auto p-3 sm:p-6 admin-scroll">
+        <!-- ==================== Products Tab ==================== -->
+        <div id="tab-products" class="space-y-5">
           <!-- KPIs -->
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-xs text-zinc-500">عدد المنتجات</div><div id="kpiProducts" class="text-xl font-extrabold">0</div></div>
-            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-xs text-zinc-500">إجمالي القطع بالمخزون</div><div id="kpiStock" class="text-xl font-extrabold">0</div></div>
-            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-xs text-zinc-500">عدد الطلبات</div><div id="kpiOrders" class="text-xl font-extrabold">0</div></div>
-            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-xs text-zinc-500">إجمالي المبيعات</div><div id="kpiSales" class="text-xl font-extrabold gold-text">0 ج.م</div></div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">عدد المنتجات</div><div id="kpiProducts" class="text-lg sm:text-xl font-extrabold">0</div></div>
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">إجمالي القطع بالمخزون</div><div id="kpiStock" class="text-lg sm:text-xl font-extrabold">0</div></div>
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">عدد الطلبات</div><div id="kpiOrders" class="text-lg sm:text-xl font-extrabold">0</div></div>
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">مبيعات مسجلة</div><div id="kpiSales" class="text-lg sm:text-xl font-extrabold gold-text">0 ج.م</div></div>
           </div>
 
           <!-- Add/Edit Form -->
-          <form id="productForm" onsubmit="saveProduct(event)" class="bg-zinc-50 border border-zinc-200 rounded-2xl p-4 space-y-3">
+          <form id="productForm" onsubmit="saveProduct(event)" class="bg-zinc-50 border border-zinc-200 rounded-2xl p-3 sm:p-4 space-y-3">
             <div class="flex justify-between items-center">
               <h4 id="formTitle" class="font-bold text-sm">إضافة منتج جديد</h4>
-              <button type="button" onclick="resetProductForm()" class="text-xs text-zinc-500 hover:underline">تفريغ الحقول</button>
+              <button type="button" onclick="resetProductForm()" class="text-xs text-zinc-500 hover:underline tap">تفريغ الحقول</button>
             </div>
             <input type="hidden" id="editId" />
-            <div class="grid sm:grid-cols-3 gap-3">
-              <input id="pSku" required placeholder="كود المنتج (SKU) *" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-              <input id="pName" required placeholder="اسم المنتج *" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-              <input id="pPrice" type="number" required placeholder="السعر (ج.م) *" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-              <select id="pCat" onchange="updateAdminSubCats()" class="border rounded-xl px-3 py-2 text-sm bg-white">
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              <input id="pSku" required placeholder="كود المنتج (SKU) *" class="border rounded-xl px-3 py-2 bg-white col-span-1" />
+              <input id="pName" required placeholder="اسم المنتج *" class="border rounded-xl px-3 py-2 bg-white col-span-1 sm:col-span-2" />
+              <input id="pPrice" type="number" step="any" required placeholder="السعر (ج.م) *" class="border rounded-xl px-3 py-2 bg-white" />
+              <input id="pStock" type="number" required value="1" placeholder="الكمية *" class="border rounded-xl px-3 py-2 bg-white" />
+              <select id="pCat" onchange="updateAdminSubCats()" class="border rounded-xl px-3 py-2 bg-white">
                 <option value="رجالي">رجالي</option>
                 <option value="حريمي">حريمي</option>
                 <option value="أطفالي">أطفالي</option>
               </select>
-              <select id="pSubCat" class="border rounded-xl px-3 py-2 text-sm bg-white"></select>
-              <input id="pStock" type="number" required value="1" placeholder="الكمية *" class="border rounded-xl px-3 py-2 text-sm bg-white" />
-              <input id="pSizes" placeholder="المقاسات (مثال: M,L,XL)" class="border rounded-xl px-3 py-2 text-sm bg-white sm:col-span-2" />
-              <input id="pImgFile" type="file" accept="image/*" class="border rounded-xl px-2 py-1.5 text-xs bg-white" />
+              <select id="pSubCat" class="border rounded-xl px-3 py-2 bg-white"></select>
+              <input id="pSizes" placeholder="المقاسات (مثال: M,L,XL)" class="border rounded-xl px-3 py-2 bg-white col-span-2 sm:col-span-2" />
             </div>
-            <textarea id="pDesc" rows="2" placeholder="وصف مختصر للمنتج (اختياري)" class="w-full border rounded-xl px-3 py-2 text-sm bg-white"></textarea>
-            <button type="submit" id="saveProdBtn" class="charcoal-bg text-white font-bold px-6 py-2.5 rounded-xl text-sm hover:bg-zinc-800 transition">حفظ المنتج في السحابة</button>
+
+            <!-- Two images -->
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-600 mb-1">الصورة الأولى</label>
+                <div id="imgPrev1" class="relative w-full aspect-[3/4] bg-white border-2 border-dashed border-zinc-300 rounded-xl overflow-hidden flex items-center justify-center">
+                  <span class="text-[11px] text-zinc-400 px-2 text-center">لا توجد صورة</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1.5">
+                  <input id="pImgFile" type="file" accept="image/*" onchange="onPickImage(1)" class="w-full text-[11px] text-zinc-600" />
+                  <button type="button" onclick="clearImage(1)" class="shrink-0 text-[11px] font-bold text-red-600 px-2 py-1 rounded-lg bg-red-50 tap">مسح</button>
+                </div>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-zinc-600 mb-1">الصورة الثانية</label>
+                <div id="imgPrev2" class="relative w-full aspect-[3/4] bg-white border-2 border-dashed border-zinc-300 rounded-xl overflow-hidden flex items-center justify-center">
+                  <span class="text-[11px] text-zinc-400 px-2 text-center">لا توجد صورة</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1.5">
+                  <input id="pImgFile2" type="file" accept="image/*" onchange="onPickImage(2)" class="w-full text-[11px] text-zinc-600" />
+                  <button type="button" onclick="clearImage(2)" class="shrink-0 text-[11px] font-bold text-red-600 px-2 py-1 rounded-lg bg-red-50 tap">مسح</button>
+                </div>
+              </div>
+            </div>
+
+            <textarea id="pDesc" rows="2" placeholder="وصف مختصر للمنتج (اختياري)" class="w-full border rounded-xl px-3 py-2 bg-white"></textarea>
+
+            <p id="productMsg" class="hidden text-xs font-bold rounded-xl px-3 py-2"></p>
+
+            <button type="submit" id="saveProdBtn" class="w-full charcoal-bg text-white font-bold px-6 py-3 rounded-xl hover:bg-zinc-800 transition tap">حفظ المنتج في السحابة</button>
           </form>
 
-          <!-- Inventory Table -->
-          <div class="overflow-x-auto border rounded-2xl">
-            <table class="w-full text-sm text-right">
-              <thead class="bg-zinc-100 text-zinc-600 text-xs">
-                <tr>
-                  <th class="p-3">الصورة</th>
-                  <th class="p-3">الكود</th>
-                  <th class="p-3">المنتج</th>
-                  <th class="p-3">القسم</th>
-                  <th class="p-3">السعر</th>
-                  <th class="p-3">الكمية</th>
-                  <th class="p-3">إجراء</th>
-                </tr>
-              </thead>
-              <tbody id="adminProductsBody" class="divide-y"></tbody>
-            </table>
+          <!-- Inventory list -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <h4 class="font-bold text-sm">المنتجات في المتجر</h4>
+              <input id="adminSearch" type="text" oninput="renderAdminProducts()" placeholder="بحث..." class="border rounded-xl px-3 py-1.5 w-32 sm:w-48 bg-white" />
+            </div>
+            <div id="adminProductsList" class="space-y-2"></div>
           </div>
         </div>
 
-        <!-- Orders Tab -->
-        <div id="tab-orders" class="hidden space-y-3">
+        <!-- ==================== Sales Tab ==================== -->
+        <div id="tab-sales" class="hidden space-y-5">
+          <div class="grid grid-cols-3 gap-2 sm:gap-3">
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">مبيعات اليوم</div><div id="kpiTodaySales" class="text-base sm:text-xl font-extrabold gold-text">0 ج.م</div></div>
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">مبيعات الشهر</div><div id="kpiMonthSales" class="text-base sm:text-xl font-extrabold">0 ج.م</div></div>
+            <div class="bg-zinc-100 rounded-2xl p-3 text-center"><div class="text-[11px] text-zinc-500">عدد العمليات</div><div id="kpiSalesCount" class="text-base sm:text-xl font-extrabold">0</div></div>
+          </div>
+
+          <form id="saleForm" onsubmit="recordSale(event)" class="bg-zinc-50 border border-zinc-200 rounded-2xl p-3 sm:p-4 space-y-3">
+            <h4 class="font-bold text-sm">بيع جديد</h4>
+
+            <input id="saleSearch" type="text" oninput="renderSalePicker()" placeholder="ابحث عن المنتج بالاسم أو الكود..." class="w-full border rounded-xl px-3 py-2 bg-white" />
+            <div id="salePicker" class="max-h-56 overflow-y-auto space-y-1.5 bg-white border rounded-xl p-2 admin-scroll"></div>
+
+            <div>
+              <div class="text-[11px] font-bold text-zinc-600 mb-1">القطع في البيع</div>
+              <div id="saleBasket" class="space-y-1.5"></div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <input id="saleCustomer" type="text" placeholder="اسم العميل (اختياري)" class="border rounded-xl px-3 py-2 bg-white" />
+              <input id="salePhone" type="tel" placeholder="تليفون العميل (اختياري)" class="border rounded-xl px-3 py-2 bg-white" />
+            </div>
+            <input id="saleNote" type="text" placeholder="ملاحظة (اختياري)" class="w-full border rounded-xl px-3 py-2 bg-white" />
+
+            <div class="flex items-center justify-between bg-white border rounded-xl px-3 py-2.5">
+              <span class="text-sm font-bold">إجمالي البيع</span>
+              <span id="saleTotal" class="text-lg font-extrabold gold-text">0 ج.م</span>
+            </div>
+
+            <p id="saleMsg" class="hidden text-xs font-bold rounded-xl px-3 py-2"></p>
+
+            <button type="submit" id="saleSaveBtn" class="w-full charcoal-bg text-white font-bold px-6 py-3 rounded-xl hover:bg-zinc-800 transition tap">تسجيل البيع وخصم من المخزون</button>
+          </form>
+
+          <div>
+            <h4 class="font-bold text-sm mb-2">سجل المبيعات</h4>
+            <div id="salesList" class="space-y-2"></div>
+          </div>
+        </div>
+
+        <!-- ==================== Orders Tab ==================== -->
+        <div id="tab-orders" class="space-y-3">
           <div id="adminOrdersList" class="space-y-3"></div>
         </div>
 
-        <!-- Settings Tab -->
-        <div id="tab-settings" class="hidden max-w-md space-y-4">
+        <!-- ==================== Settings Tab ==================== -->
+        <div id="tab-settings" class="max-w-md space-y-4">
           <div>
             <label class="block text-xs font-bold mb-1">اسم المتجر</label>
-            <input id="setStoreName" type="text" class="w-full border rounded-xl px-3 py-2 text-sm" />
+            <input id="setStoreName" type="text" class="w-full border rounded-xl px-3 py-2" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">رقم الواتساب (مع كود الدولة مثل 2010...)</label>
-            <input id="setWhatsapp" type="text" class="w-full border rounded-xl px-3 py-2 text-sm" />
+            <input id="setWhatsapp" type="text" class="w-full border rounded-xl px-3 py-2" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">تكلفة الشحن (ج.م)</label>
-            <input id="setShipping" type="number" class="w-full border rounded-xl px-3 py-2 text-sm" />
+            <input id="setShipping" type="number" class="w-full border rounded-xl px-3 py-2" />
           </div>
           <div>
             <label class="block text-xs font-bold mb-1">الرقم السري للإدارة (PIN)</label>
-            <input id="setPin" type="text" class="w-full border rounded-xl px-3 py-2 text-sm" />
+            <input id="setPin" type="text" inputmode="numeric" class="w-full border rounded-xl px-3 py-2" />
           </div>
-          <button onclick="saveSettings()" class="charcoal-bg text-white font-bold px-6 py-2.5 rounded-xl text-sm hover:bg-zinc-800 transition">حفظ الإعدادات</button>
+          <button onclick="saveSettings()" class="charcoal-bg text-white font-bold px-6 py-3 rounded-xl hover:bg-zinc-800 transition tap">حفظ الإعدادات</button>
         </div>
       </div>
     </div>
@@ -284,22 +353,69 @@
       { name: "أطفالي", img: "https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=600&q=70" }
     ];
 
+    const PLACEHOLDER = "https://via.placeholder.com/400x500?text=ADAM";
+
     let products = [];
     let orders = [];
+    let sales = [];
     let cart = [];
+    let saleBasket = [];
     let settings = { storeName: "ADAM للملابس", whatsappNumber: "", shippingFee: 0, adminPin: "1234" };
     let activeCat = "الكل";
     let activeSubCat = "الكل";
     let currentEditingImage = "";
+    let currentEditingImage2 = "";
+    let qvImages = [];
+    let salesReadable = true;
 
     document.getElementById("yearNow").textContent = new Date().getFullYear();
 
-    // Real-time Firestore listeners
+    // ---------- small helpers ----------
+    function money(n) {
+      const v = Number(n || 0);
+      return (Math.round(v * 100) / 100).toLocaleString("en-US") + " ج.م";
+    }
+    function productImage(p) {
+      return p.image || p.image2 || PLACEHOLDER;
+    }
+    function productImages(p) {
+      return [p.image, p.image2].filter(Boolean);
+    }
+    function showBox(elId, text, ok) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      el.textContent = text;
+      el.className = "text-xs font-bold rounded-xl px-3 py-2 " + (ok ? "bg-emerald-50 text-emerald-700" : "bg-red-50 text-red-700");
+      el.classList.remove("hidden");
+    }
+    function hideBox(elId) {
+      const el = document.getElementById(elId);
+      if (el) el.classList.add("hidden");
+    }
+    function dayKey(ts) {
+      const d = new Date(Number(ts) || Date.now());
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function dayLabel(key) {
+      const today = dayKey(Date.now());
+      const y = new Date(); y.setDate(y.getDate() - 1);
+      if (key === today) return "اليوم";
+      if (key === dayKey(y.getTime())) return "أمس";
+      const [yy, mm, dd] = key.split("-").map(Number);
+      return new Date(yy, mm - 1, dd).toLocaleDateString("ar-EG", { weekday: "long", day: "numeric", month: "long" });
+    }
+    function timeLabel(ts) {
+      return new Date(Number(ts) || Date.now()).toLocaleTimeString("ar-EG", { hour: "2-digit", minute: "2-digit" });
+    }
+
+    // ---------- live data ----------
     db.collection("products").orderBy("createdAt", "desc").onSnapshot(snap => {
       products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       setSyncStatus(true);
       renderProducts();
       renderAdminProducts();
+      renderSalePicker();
+      renderBasket();
       updateKPIs();
     }, () => setSyncStatus(false));
 
@@ -307,6 +423,17 @@
       orders = snap.docs.map(d => ({ id: d.id, ...d.data() }));
       renderAdminOrders();
       updateKPIs();
+    }, () => {});
+
+    db.collection("sales").orderBy("createdAt", "desc").onSnapshot(snap => {
+      sales = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+      salesReadable = true;
+      renderSalesList();
+      updateKPIs();
+    }, (err) => {
+      salesReadable = false;
+      const el = document.getElementById("salesList");
+      if (el) el.innerHTML = `<div class="text-xs text-red-700 bg-red-50 rounded-xl p-3 font-bold">تعذر قراءة المبيعات من السحابة: ${err && err.code ? err.code : "خطأ"}. لازم صلاحيات قاعدة البيانات تسمح بمجموعة sales.</div>`;
     });
 
     db.collection("settings").doc("store").onSnapshot(doc => {
@@ -328,11 +455,12 @@
       txt.textContent = ok ? "متصل لحظياً بالسحابة" : "خطأ في الاتصال بالسحابة";
     }
 
+    // ---------- storefront ----------
     function renderCategories() {
       const container = document.getElementById("mainCategories");
       container.innerHTML = MAIN_CATS.map(c => `
-        <button onclick="selectCat('${c.name}')" class="relative h-24 rounded-2xl overflow-hidden shadow-sm border-2 transition ${activeCat===c.name ? 'gold-border scale-[1.02]' : 'border-transparent'}">
-          <img src="${c.img}" class="w-full h-full object-cover" />
+        <button onclick="selectCat('${c.name}')" class="relative h-24 rounded-2xl overflow-hidden shadow-sm border-2 transition tap ${activeCat===c.name ? 'gold-border scale-[1.02]' : 'border-transparent'}">
+          <img src="${c.img}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
           <div class="absolute inset-0 bg-black/45 flex items-center justify-center">
             <span class="text-white font-extrabold text-base">${c.name}</span>
           </div>
@@ -347,7 +475,7 @@
         subBar.classList.remove("hidden");
         const subs = SUB_CATEGORIES[activeCat] || ["الكل"];
         subBar.innerHTML = subs.map(s => `
-          <button onclick="selectSubCat('${s}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition ${activeSubCat===s ? 'charcoal-bg text-white gold-border' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100'}">${s}</button>
+          <button onclick="selectSubCat('${s}')" class="px-4 py-1.5 rounded-full text-xs font-bold whitespace-nowrap border transition tap ${activeSubCat===s ? 'charcoal-bg text-white gold-border' : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-100'}">${s}</button>
         `).join("");
       }
     }
@@ -379,11 +507,14 @@
         return;
       }
       empty.classList.add("hidden");
-      grid.innerHTML = filtered.map(p => `
+      grid.innerHTML = filtered.map(p => {
+        const imgs = productImages(p);
+        return `
         <div class="bg-white rounded-2xl overflow-hidden border border-zinc-200 shadow-sm hover:shadow-md transition flex flex-col">
           <div class="relative aspect-[3/4] bg-zinc-100 cursor-pointer" onclick="openQuickView('${p.id}')">
-            <img src="${p.image || 'https://via.placeholder.com/400x500?text=ADAM'}" class="w-full h-full object-cover" />
+            <img src="${productImage(p)}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
             <span class="absolute top-2 right-2 charcoal-bg/90 text-[#c5a059] text-[10px] font-extrabold px-2 py-1 rounded-lg">${p.sku || 'NO-SKU'}</span>
+            ${imgs.length > 1 ? '<span class="absolute bottom-2 left-2 bg-black/60 text-white text-[10px] font-bold px-2 py-0.5 rounded-lg">' + imgs.length + ' صور</span>' : ''}
             ${Number(p.stock) <= 0 ? '<div class="absolute inset-0 bg-black/60 flex items-center justify-center text-white font-bold text-sm">نفذت الكمية</div>' : ''}
           </div>
           <div class="p-3 flex-1 flex flex-col justify-between">
@@ -392,17 +523,38 @@
               <h4 class="font-bold text-sm text-zinc-900 line-clamp-1 mb-1">${p.name}</h4>
               <div class="font-extrabold gold-text text-base mb-2">${p.price} ج.م</div>
             </div>
-            <button onclick="addToCart('${p.id}')" ${Number(p.stock) <= 0 ? 'disabled' : ''} class="w-full charcoal-bg disabled:opacity-40 hover:bg-zinc-800 text-white text-xs font-bold py-2.5 rounded-xl transition">إضافة للسلة</button>
+            <button onclick="addToCart('${p.id}')" ${Number(p.stock) <= 0 ? 'disabled' : ''} class="w-full charcoal-bg disabled:opacity-40 hover:bg-zinc-800 text-white text-xs font-bold py-2.5 rounded-xl transition tap">إضافة للسلة</button>
           </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
       lucide.createIcons();
+    }
+
+    function setQvImage(i) {
+      if (!qvImages[i]) return;
+      document.getElementById("qvImg").src = qvImages[i];
     }
 
     function openQuickView(id) {
       const p = products.find(x => x.id === id);
       if (!p) return;
-      document.getElementById("qvImg").src = p.image || "https://via.placeholder.com/400x500?text=ADAM";
+      const imgs = productImages(p);
+      qvImages = imgs;
+      const main = document.getElementById("qvImg");
+      main.src = imgs[0] || PLACEHOLDER;
+      const thumbs = document.getElementById("qvThumbs");
+      if (imgs.length > 1) {
+        thumbs.classList.remove("hidden");
+        thumbs.innerHTML = imgs.map((src, i) => `
+          <button onclick="setQvImage(${i})" class="w-14 h-16 rounded-lg overflow-hidden border-2 ${i === 0 ? 'gold-border' : 'border-transparent'} tap">
+            <img src="${src}" loading="lazy" decoding="async" class="w-full h-full object-cover" />
+          </button>
+        `).join("");
+      } else {
+        thumbs.innerHTML = "";
+        thumbs.classList.add("hidden");
+      }
       document.getElementById("qvSku").textContent = "SKU: " + (p.sku || "-");
       document.getElementById("qvName").textContent = p.name;
       document.getElementById("qvCats").textContent = `${p.category}${p.subCategory ? ' / ' + p.subCategory : ''} • المتاح: ${p.stock}`;
@@ -413,6 +565,7 @@
       document.getElementById("quickViewModal").classList.remove("hidden");
     }
 
+    // ---------- cart ----------
     function addToCart(id) {
       const p = products.find(x => x.id === id);
       if (!p || Number(p.stock) <= 0) return;
@@ -446,9 +599,9 @@
               <div class="text-xs text-zinc-500">${i.price} ج.م</div>
             </div>
             <div class="flex items-center gap-2">
-              <button onclick="updateCartQty('${i.id}', -1)" class="w-7 h-7 rounded-lg bg-zinc-200 font-bold">-</button>
+              <button onclick="updateCartQty('${i.id}', -1)" class="w-8 h-8 rounded-lg bg-zinc-200 font-bold tap">-</button>
               <span class="font-bold text-sm w-5 text-center">${i.qty}</span>
-              <button onclick="updateCartQty('${i.id}', 1)" class="w-7 h-7 rounded-lg charcoal-bg text-white font-bold">+</button>
+              <button onclick="updateCartQty('${i.id}', 1)" class="w-8 h-8 rounded-lg charcoal-bg text-white font-bold tap">+</button>
             </div>
           </div>
         `).join("");
@@ -469,9 +622,13 @@
       const ship = Number(settings.shippingFee || 0);
       const total = sub + ship;
 
-      await db.collection("orders").add({
-        customerName: custName, customerPhone: custPhone, items: cart, total, createdAt: Date.now()
-      });
+      try {
+        await db.collection("orders").add({
+          customerName: custName, customerPhone: custPhone, items: cart, total, createdAt: Date.now()
+        });
+      } catch (e) {
+        console.error("order save failed", e);
+      }
 
       const lines = cart.map(i => `• [${i.sku}] ${i.name} × ${i.qty} = ${i.price * i.qty} ج.م`).join("\n");
       const msg = `مرحباً ${settings.storeName}\nطلب جديد:\nالاسم: ${custName}\nالهاتف: ${custPhone}\n\n${lines}\n\nالشحن: ${ship} ج.م\nالإجمالي: ${total} ج.م`;
@@ -482,7 +639,7 @@
       closeModal("cartModal");
     }
 
-    // Admin Access
+    // ---------- admin access ----------
     function openAdminGate() {
       document.getElementById("pinInput").value = "";
       document.getElementById("pinError").classList.add("hidden");
@@ -495,6 +652,11 @@
         closeModal("pinModal");
         updateAdminSubCats();
         document.getElementById("adminModal").classList.remove("hidden");
+        renderAdminProducts();
+        renderSalePicker();
+        renderBasket();
+        renderSalesList();
+        lucide.createIcons();
       } else {
         document.getElementById("pinError").classList.remove("hidden");
       }
@@ -503,8 +665,9 @@
     function closeModal(id) { document.getElementById(id).classList.add("hidden"); }
 
     function switchAdminTab(tab) {
-      ["products", "orders", "settings"].forEach(t => {
-        document.getElementById("tab-" + t).classList.toggle("hidden", t !== tab);
+      ["products", "sales", "orders", "settings"].forEach(t => {
+        const el = document.getElementById("tab-" + t);
+        if (el) el.classList.toggle("hidden", t !== tab);
       });
       document.querySelectorAll(".admin-tab").forEach(btn => {
         const active = btn.dataset.tab === tab;
@@ -512,6 +675,9 @@
         btn.classList.toggle("border-transparent", !active);
         btn.classList.toggle("text-zinc-500", !active);
       });
+      if (tab === "sales") { renderSalePicker(); renderBasket(); renderSalesList(); }
+      if (tab === "products") renderAdminProducts();
+      if (tab === "orders") renderAdminOrders();
     }
 
     function updateAdminSubCats(selected = "") {
@@ -520,19 +686,85 @@
       document.getElementById("pSubCat").innerHTML = subs.map(s => `<option value="${s}" ${s===selected?'selected':''}>${s}</option>`).join("");
     }
 
-    function compressImage(file) {
-      return new Promise((resolve) => {
+    // ---------- product images ----------
+    let pickedImage1 = null;
+    let pickedImage2 = null;
+
+    function paintPreview(n, dataUrl) {
+      const box = document.getElementById("imgPrev" + n);
+      if (!box) return;
+      if (dataUrl) {
+        box.innerHTML = `<img src="${dataUrl}" class="w-full h-full object-cover" /><span class="absolute bottom-1 left-1 bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded">صورة ${n}</span>`;
+        box.classList.remove("border-dashed");
+      } else {
+        box.innerHTML = `<span class="text-[11px] text-zinc-400 px-2 text-center">لا توجد صورة</span>`;
+        box.classList.add("border-dashed");
+      }
+    }
+
+    async function onPickImage(n) {
+      const input = document.getElementById(n === 1 ? "pImgFile" : "pImgFile2");
+      const file = input.files && input.files[0];
+      if (!file) return;
+      hideBox("productMsg");
+      const box = document.getElementById("imgPrev" + n);
+      const old = box.innerHTML;
+      box.innerHTML = `<span class="text-[11px] text-zinc-500 px-2 text-center">جاري تجهيز الصورة...</span>`;
+      try {
+        const dataUrl = await compressImage(file);
+        if (n === 1) pickedImage1 = dataUrl; else pickedImage2 = dataUrl;
+        paintPreview(n, dataUrl);
+      } catch (e) {
+        box.innerHTML = old;
+        input.value = "";
+        showBox("productMsg", "تعذر تجهيز الصورة: " + (e.message || "جرّب صورة تانية"), false);
+      }
+    }
+
+    function clearImage(n) {
+      if (n === 1) { pickedImage1 = null; currentEditingImage = ""; } else { pickedImage2 = null; currentEditingImage2 = ""; }
+      const input = document.getElementById(n === 1 ? "pImgFile" : "pImgFile2");
+      if (input) input.value = "";
+      paintPreview(n, "");
+    }
+
+    // Downscale + compress before saving: keeps each product document small
+    // (Firestore refuses documents over 1 MB) and keeps the page light on mobile.
+    function compressImage(file, maxDim = 900, startQuality = 0.7) {
+      return new Promise((resolve, reject) => {
+        if (!file.type || !file.type.startsWith("image/")) {
+          reject(new Error("الملف مش صورة"));
+          return;
+        }
         const reader = new FileReader();
+        reader.onerror = () => reject(new Error("تعذر قراءة الملف"));
         reader.onload = e => {
           const img = new Image();
+          img.onerror = () => reject(new Error("صيغة الصورة غير مدعومة على المتصفح ده"));
           img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const max = 800;
-            let w = img.width, h = img.height;
-            if (w > max) { h = h * (max / w); w = max; }
-            canvas.width = w; canvas.height = h;
-            canvas.getContext("2d").drawImage(img, 0, 0, w, h);
-            resolve(canvas.toDataURL("image/jpeg", 0.72));
+            try {
+              let w = img.naturalWidth || img.width;
+              let h = img.naturalHeight || img.height;
+              if (!w || !h) { reject(new Error("أبعاد الصورة غير معروفة")); return; }
+              const scale = Math.min(1, maxDim / Math.max(w, h));
+              w = Math.max(1, Math.round(w * scale));
+              h = Math.max(1, Math.round(h * scale));
+              const canvas = document.createElement("canvas");
+              canvas.width = w; canvas.height = h;
+              const ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#ffffff";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              let q = startQuality;
+              let out = canvas.toDataURL("image/jpeg", q);
+              while (out.length > 240000 && q > 0.42) {
+                q = Math.max(0.4, q - 0.08);
+                out = canvas.toDataURL("image/jpeg", q);
+              }
+              resolve(out);
+            } catch (err) {
+              reject(new Error("تعذر ضغط الصورة"));
+            }
           };
           img.src = e.target.result;
         };
@@ -540,14 +772,15 @@
       });
     }
 
+    // ---------- save product ----------
     async function saveProduct(e) {
       e.preventDefault();
       const btn = document.getElementById("saveProdBtn");
+      hideBox("productMsg");
       btn.disabled = true; btn.textContent = "جاري الحفظ...";
       try {
-        const file = document.getElementById("pImgFile").files[0];
-        let image = currentEditingImage;
-        if (file) image = await compressImage(file);
+        let image = pickedImage1 !== null ? pickedImage1 : currentEditingImage;
+        let image2 = pickedImage2 !== null ? pickedImage2 : currentEditingImage2;
 
         const data = {
           sku: document.getElementById("pSku").value.trim(),
@@ -558,17 +791,26 @@
           stock: Number(document.getElementById("pStock").value),
           sizes: document.getElementById("pSizes").value.trim(),
           description: document.getElementById("pDesc").value.trim(),
-          image
+          image: image || "",
+          image2: image2 || ""
         };
 
         const editId = document.getElementById("editId").value;
         if (editId) {
-          await db.collection("products").doc(editId).update(data);
+          await db.collection("products").doc(editId).set(data, { merge: true });
         } else {
           data.createdAt = Date.now();
           await db.collection("products").add(data);
         }
         resetProductForm();
+        showBox("productMsg", editId ? "تم تعديل المنتج ✅" : "تم حفظ المنتج في السحابة ✅", true);
+        lucide.createIcons();
+      } catch (err) {
+        console.error(err);
+        let msg = err && err.message ? err.message : "خطأ غير معروف";
+        if (err && err.code === "invalid-argument") msg = "حجم بيانات المنتج أكبر من المسموح. جرّب صور أصغر.";
+        if (err && err.code === "permission-denied") msg = "صلاحيات قاعدة البيانات منعت الحفظ.";
+        showBox("productMsg", "لم يتم الحفظ: " + msg, false);
       } finally {
         btn.disabled = false; btn.textContent = "حفظ المنتج في السحابة";
       }
@@ -587,12 +829,24 @@
       document.getElementById("pSizes").value = p.sizes || "";
       document.getElementById("pDesc").value = p.description || "";
       currentEditingImage = p.image || "";
+      currentEditingImage2 = p.image2 || "";
+      pickedImage1 = null; pickedImage2 = null;
+      document.getElementById("pImgFile").value = "";
+      document.getElementById("pImgFile2").value = "";
+      paintPreview(1, currentEditingImage);
+      paintPreview(2, currentEditingImage2);
       document.getElementById("formTitle").textContent = "تعديل المنتج: " + p.name;
+      hideBox("productMsg");
+      const form = document.getElementById("productForm");
+      if (form && typeof form.scrollIntoView === "function") form.scrollIntoView({ behavior: "smooth", block: "start" });
     }
 
     async function deleteProduct(id) {
-      if (confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) {
+      if (!confirm("هل أنت متأكد من حذف هذا المنتج نهائياً؟")) return;
+      try {
         await db.collection("products").doc(id).delete();
+      } catch (e) {
+        alert("تعذر الحذف: " + (e.message || e));
       }
     }
 
@@ -600,28 +854,273 @@
       document.getElementById("productForm").reset();
       document.getElementById("editId").value = "";
       currentEditingImage = "";
+      currentEditingImage2 = "";
+      pickedImage1 = null; pickedImage2 = null;
+      paintPreview(1, "");
+      paintPreview(2, "");
       document.getElementById("formTitle").textContent = "إضافة منتج جديد";
       updateAdminSubCats();
     }
 
     function renderAdminProducts() {
-      const body = document.getElementById("adminProductsBody");
-      body.innerHTML = products.map(p => `
-        <tr>
-          <td class="p-2"><img src="${p.image || 'https://via.placeholder.com/50'}" class="w-10 h-12 object-cover rounded-lg" /></td>
-          <td class="p-2 font-bold text-xs gold-text">${p.sku || '-'}</td>
-          <td class="p-2 font-semibold">${p.name}</td>
-          <td class="p-2 text-xs text-zinc-500">${p.category} / ${p.subCategory || '-'}</td>
-          <td class="p-2 font-bold">${p.price} ج.م</td>
-          <td class="p-2 font-bold">${p.stock}</td>
-          <td class="p-2 flex gap-2">
-            <button onclick="editProduct('${p.id}')" class="text-blue-600 text-xs font-bold">تعديل</button>
-            <button onclick="deleteProduct('${p.id}')" class="text-red-600 text-xs font-bold">حذف</button>
-          </td>
-        </tr>
+      const el = document.getElementById("adminProductsList");
+      const q = (document.getElementById("adminSearch").value || "").trim().toLowerCase();
+      const list = products.filter(p => !q || (p.name || "").toLowerCase().includes(q) || (p.sku || "").toLowerCase().includes(q));
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-center text-zinc-400 py-8 text-sm bg-white border rounded-2xl">لا توجد منتجات</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => {
+        const imgs = productImages(p);
+        return `
+        <div class="flex items-center gap-3 bg-white border rounded-2xl p-2.5">
+          <div class="flex gap-1 shrink-0">
+            <img src="${imgs[0] || PLACEHOLDER}" loading="lazy" decoding="async" class="w-12 h-14 object-cover rounded-lg bg-zinc-100" />
+            ${imgs[1] ? `<img src="${imgs[1]}" loading="lazy" decoding="async" class="w-12 h-14 object-cover rounded-lg bg-zinc-100" />` : `<div class="w-12 h-14 rounded-lg bg-zinc-50 border border-dashed border-zinc-300 flex items-center justify-center text-[9px] text-zinc-400">صورة ٢</div>`}
+          </div>
+          <div class="flex-1 min-w-0">
+            <div class="text-[10px] font-bold gold-text">${p.sku || '-'}</div>
+            <div class="text-sm font-bold truncate">${p.name}</div>
+            <div class="text-[11px] text-zinc-500">${p.category} / ${p.subCategory || '-'} • ${p.price} ج.م • مخزون: <span class="${Number(p.stock) <= 0 ? 'text-red-600 font-bold' : 'font-bold'}">${p.stock}</span></div>
+          </div>
+          <div class="flex flex-col gap-1 shrink-0">
+            <button onclick="editProduct('${p.id}')" class="text-blue-600 text-[11px] font-bold px-2 py-1 rounded-lg bg-blue-50 tap">تعديل</button>
+            <button onclick="deleteProduct('${p.id}')" class="text-red-600 text-[11px] font-bold px-2 py-1 rounded-lg bg-red-50 tap">حذف</button>
+          </div>
+        </div>`;
+      }).join("");
+    }
+
+    // ---------- sales ----------
+    function saleProductsFiltered() {
+      const q = (document.getElementById("saleSearch").value || "").trim().toLowerCase();
+      if (!q) return products;
+      return products.filter(p => (p.name || "").toLowerCase().includes(q) || (p.sku || "").toLowerCase().includes(q));
+    }
+
+    function renderSalePicker() {
+      const el = document.getElementById("salePicker");
+      if (!el) return;
+      const list = saleProductsFiltered().slice(0, 40);
+      if (products.length === 0) {
+        el.innerHTML = `<div class="text-center text-zinc-400 py-6 text-xs">أضف منتجات الأول من تاب المنتجات</div>`;
+        return;
+      }
+      if (list.length === 0) {
+        el.innerHTML = `<div class="text-center text-zinc-400 py-6 text-xs">مفيش منتج بالاسم ده</div>`;
+        return;
+      }
+      el.innerHTML = list.map(p => `
+        <button type="button" onclick="addToBasket('${p.id}')" class="w-full flex items-center justify-between gap-2 bg-zinc-50 hover:bg-zinc-100 border rounded-xl px-2.5 py-2 text-right tap">
+          <span class="min-w-0">
+            <span class="block text-[10px] font-bold gold-text">${p.sku || '-'}</span>
+            <span class="block text-xs font-bold truncate">${p.name}</span>
+          </span>
+          <span class="text-left shrink-0">
+            <span class="block text-xs font-extrabold">${p.price} ج.م</span>
+            <span class="block text-[10px] ${Number(p.stock) <= 0 ? 'text-red-600 font-bold' : 'text-zinc-500'}">مخزون ${p.stock}</span>
+          </span>
+        </button>
       `).join("");
     }
 
+    function addToBasket(id) {
+      const p = products.find(x => x.id === id);
+      if (!p) return;
+      const line = saleBasket.find(l => l.productId === id);
+      if (line) line.qty++;
+      else saleBasket.push({ productId: id, sku: p.sku || "", name: p.name || "", price: Number(p.price || 0), qty: 1 });
+      renderBasket();
+    }
+
+    function changeBasketQty(i, delta) {
+      const line = saleBasket[i];
+      if (!line) return;
+      line.qty += delta;
+      if (line.qty <= 0) saleBasket.splice(i, 1);
+      renderBasket();
+    }
+
+    function setBasketPrice(i, val) {
+      const line = saleBasket[i];
+      if (!line) return;
+      line.price = Number(val) || 0;
+      renderBasket();
+    }
+
+    function removeBasketLine(i) {
+      saleBasket.splice(i, 1);
+      renderBasket();
+    }
+
+    function basketTotal() {
+      return saleBasket.reduce((s, l) => s + Number(l.price || 0) * Number(l.qty || 0), 0);
+    }
+
+    function renderBasket() {
+      const el = document.getElementById("saleBasket");
+      if (!el) return;
+      if (saleBasket.length === 0) {
+        el.innerHTML = `<div class="text-center text-zinc-400 py-4 text-xs bg-white border border-dashed rounded-xl">اختار منتج من القائمة فوق</div>`;
+      } else {
+        el.innerHTML = saleBasket.map((l, i) => {
+          const p = products.find(x => x.id === l.productId);
+          const avail = p ? Number(p.stock || 0) : 0;
+          return `
+          <div class="bg-white border rounded-xl p-2.5">
+            <div class="flex items-start justify-between gap-2">
+              <div class="min-w-0">
+                <div class="text-[10px] font-bold gold-text">${l.sku || '-'}</div>
+                <div class="text-xs font-bold truncate">${l.name}</div>
+                <div class="text-[10px] text-zinc-500">المتاح في المخزون: ${avail}</div>
+              </div>
+              <button type="button" onclick="removeBasketLine(${i})" class="text-red-600 text-[11px] font-bold px-2 py-1 rounded-lg bg-red-50 tap shrink-0">مسح</button>
+            </div>
+            <div class="flex items-center justify-between mt-2 gap-2">
+              <div class="flex items-center gap-1.5">
+                <button type="button" onclick="changeBasketQty(${i}, -1)" class="w-8 h-8 rounded-lg bg-zinc-100 font-bold tap">-</button>
+                <span class="w-7 text-center font-bold text-sm">${l.qty}</span>
+                <button type="button" onclick="changeBasketQty(${i}, 1)" class="w-8 h-8 rounded-lg charcoal-bg text-white font-bold tap">+</button>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <input type="number" step="any" value="${l.price}" oninput="setBasketPrice(${i}, this.value)" class="w-20 border rounded-lg px-2 py-1 text-xs text-center" />
+                <span class="text-[11px] text-zinc-500">ج.م</span>
+              </div>
+            </div>
+          </div>`;
+        }).join("");
+      }
+      document.getElementById("saleTotal").textContent = money(basketTotal());
+    }
+
+    async function recordSale(e) {
+      e.preventDefault();
+      hideBox("saleMsg");
+      if (saleBasket.length === 0) {
+        showBox("saleMsg", "اختار منتج واحد على الأقل", false);
+        return;
+      }
+      const bad = saleBasket.find(l => !(Number(l.qty) > 0));
+      if (bad) {
+        showBox("saleMsg", "الكمية لازم تكون أكبر من صفر", false);
+        return;
+      }
+      const btn = document.getElementById("saleSaveBtn");
+      btn.disabled = true; btn.textContent = "جاري التسجيل...";
+      const items = saleBasket.map(l => ({ productId: l.productId, sku: l.sku, name: l.name, price: Number(l.price || 0), qty: Number(l.qty || 0) }));
+      const total = items.reduce((s, i) => s + i.price * i.qty, 0);
+      const short = items.filter(i => {
+        const p = products.find(x => x.id === i.productId);
+        return p && Number(p.stock || 0) < i.qty;
+      });
+      try {
+        await db.runTransaction(async (tx) => {
+          // all reads first, then all writes (Firestore rule)
+          const refs = items.map(i => db.collection("products").doc(i.productId));
+          const snaps = await Promise.all(refs.map(r => tx.get(r)));
+          const saleRef = db.collection("sales").doc();
+          const now = Date.now();
+          const lines = [];
+          snaps.forEach((snap, idx) => {
+            const it = items[idx];
+            if (!snap.exists) return;
+            const cur = Number(snap.data().stock || 0);
+            tx.update(refs[idx], { stock: Math.max(0, cur - it.qty) });
+            lines.push(it);
+          });
+          tx.set(saleRef, {
+            items: lines,
+            total,
+            customerName: (document.getElementById("saleCustomer").value || "").trim(),
+            customerPhone: (document.getElementById("salePhone").value || "").trim(),
+            note: (document.getElementById("saleNote").value || "").trim(),
+            source: "manual",
+            createdAt: now
+          });
+        });
+        saleBasket = [];
+        renderBasket();
+        document.getElementById("saleCustomer").value = "";
+        document.getElementById("salePhone").value = "";
+        document.getElementById("saleNote").value = "";
+        document.getElementById("saleSearch").value = "";
+        renderSalePicker();
+        showBox("saleMsg", "تم تسجيل البيع " + money(total) + " وخصمه من المخزون ✅" + (short.length ? " (ملاحظة: " + short.length + " قطعة كانت كميتها في المخزون أقل من المبيعة)" : ""), true);
+      } catch (err) {
+        console.error(err);
+        showBox("saleMsg", "لم يتم تسجيل البيع: " + (err && err.message ? err.message : "خطأ غير معروف"), false);
+      } finally {
+        btn.disabled = false; btn.textContent = "تسجيل البيع وخصم من المخزون";
+      }
+    }
+
+    async function deleteSale(id) {
+      const s = sales.find(x => x.id === id);
+      if (!s) return;
+      if (!confirm("حذف عملية البيع دي وإرجاع الكميات للمخزون؟")) return;
+      try {
+        await db.runTransaction(async (tx) => {
+          const saleRef = db.collection("sales").doc(id);
+          const items = (s.items || []).filter(i => i && i.productId);
+          const refs = items.map(i => db.collection("products").doc(i.productId));
+          // all reads first, then all writes (Firestore rule)
+          const snaps = await Promise.all(refs.map(r => tx.get(r)));
+          const oRef = s.orderId ? db.collection("orders").doc(s.orderId) : null;
+          const oSnap = oRef ? await tx.get(oRef) : null;
+          snaps.forEach((snap, idx) => {
+            if (!snap.exists) return;
+            const cur = Number(snap.data().stock || 0);
+            tx.update(refs[idx], { stock: cur + Number(items[idx].qty || 0) });
+          });
+          if (oRef && oSnap && oSnap.exists) tx.update(oRef, { sold: false, saleId: null, soldAt: null });
+          tx.delete(saleRef);
+        });
+      } catch (err) {
+        alert("تعذر حذف البيع: " + (err && err.message ? err.message : err));
+      }
+    }
+
+    function renderSalesList() {
+      const el = document.getElementById("salesList");
+      if (!el || !salesReadable) return;
+      if (sales.length === 0) {
+        el.innerHTML = `<div class="text-center text-zinc-400 py-8 text-sm bg-white border rounded-2xl">لا توجد مبيعات مسجلة بعد</div>`;
+        return;
+      }
+      const groups = {};
+      sales.forEach(s => {
+        const k = dayKey(s.createdAt);
+        (groups[k] = groups[k] || []).push(s);
+      });
+      const keys = Object.keys(groups).sort().reverse();
+      el.innerHTML = keys.map(k => {
+        const rows = groups[k];
+        const dayTotal = rows.reduce((sum, s) => sum + Number(s.total || 0), 0);
+        return `
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between px-1 pt-2">
+            <span class="text-xs font-extrabold text-zinc-700">${dayLabel(k)}</span>
+            <span class="text-xs font-extrabold gold-text">${money(dayTotal)}</span>
+          </div>
+          ${rows.map(s => `
+            <div class="bg-white border rounded-2xl p-2.5">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] text-zinc-500">${timeLabel(s.createdAt)}${s.customerName ? ' • ' + s.customerName : ''}${s.customerPhone ? ' • ' + s.customerPhone : ''}${s.source === 'order' ? ' • من طلب' : ''}</div>
+                  <div class="text-xs font-semibold text-zinc-700 mt-0.5">${(s.items || []).map(i => `${i.name} × ${i.qty}`).join(" • ")}</div>
+                  ${s.note ? `<div class="text-[10px] text-zinc-500 mt-0.5">${s.note}</div>` : ''}
+                </div>
+                <div class="text-left shrink-0">
+                  <div class="text-sm font-extrabold gold-text">${money(s.total)}</div>
+                  <button onclick="deleteSale('${s.id}')" class="text-[10px] font-bold text-red-600 bg-red-50 px-2 py-1 rounded-lg mt-1 tap">حذف</button>
+                </div>
+              </div>
+            </div>`).join("")}
+        </div>`;
+      }).join("");
+    }
+
+    // ---------- orders ----------
     function renderAdminOrders() {
       const el = document.getElementById("adminOrdersList");
       if (orders.length === 0) {
@@ -632,30 +1131,107 @@
         <div class="border rounded-2xl p-3 bg-zinc-50 text-xs space-y-1">
           <div class="flex justify-between font-bold"><span>${o.customerName} (${o.customerPhone})</span><span class="gold-text">${o.total} ج.م</span></div>
           <div class="text-zinc-600">${(o.items || []).map(i => `[${i.sku}] ${i.name} × ${i.qty}`).join(" • ")}</div>
+          <div class="flex items-center justify-between pt-1">
+            <span class="text-[10px] text-zinc-500">${o.createdAt ? new Date(o.createdAt).toLocaleDateString("ar-EG") : ""}</span>
+            ${o.sold
+              ? '<span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-lg">متسجل كبيع ✓</span>'
+              : `<button onclick="convertOrderToSale('${o.id}')" class="text-[10px] font-bold text-white charcoal-bg px-3 py-1.5 rounded-lg tap">تسجيل كبيع وخصم من المخزون</button>`}
+          </div>
         </div>
       `).join("");
     }
 
+    async function convertOrderToSale(orderId) {
+      const o = orders.find(x => x.id === orderId);
+      if (!o) return;
+      if (o.sold) { alert("الطلب ده متسجل كبيع بالفعل"); return; }
+      const items = (o.items || []).map(i => ({
+        productId: i.id, sku: i.sku || "", name: i.name || "", price: Number(i.price || 0), qty: Number(i.qty || 0)
+      })).filter(i => i.productId && i.qty > 0);
+      if (items.length === 0) { alert("مفيش قطع في الطلب ده"); return; }
+      const qtySum = items.reduce((s, i) => s + i.qty, 0);
+      if (!confirm(`تسجيل الطلب كبيع وخصم ${qtySum} قطعة من المخزون؟`)) return;
+      try {
+        await db.runTransaction(async (tx) => {
+          const orderRef = db.collection("orders").doc(orderId);
+          const orderSnap = await tx.get(orderRef);
+          if (!orderSnap.exists) throw new Error("الطلب غير موجود");
+          if (orderSnap.data().sold) throw new Error("الطلب متسجل كبيع بالفعل");
+          const refs = items.map(i => db.collection("products").doc(i.productId));
+          const snaps = await Promise.all(refs.map(r => tx.get(r)));
+          const saleRef = db.collection("sales").doc();
+          const now = Date.now();
+          const lines = [];
+          snaps.forEach((snap, idx) => {
+            const it = items[idx];
+            if (!snap.exists) { lines.push(it); return; }
+            const cur = Number(snap.data().stock || 0);
+            tx.update(refs[idx], { stock: Math.max(0, cur - it.qty) });
+            lines.push(it);
+          });
+          tx.set(saleRef, {
+            items: lines,
+            total: Number(o.total || items.reduce((s, i) => s + i.price * i.qty, 0)),
+            customerName: o.customerName || "",
+            customerPhone: o.customerPhone || "",
+            note: "",
+            source: "order",
+            orderId: orderId,
+            createdAt: now
+          });
+          tx.update(orderRef, { sold: true, saleId: saleRef.id, soldAt: now });
+        });
+        alert("تم تسجيل البيع وخصم المخزون ✅");
+      } catch (err) {
+        alert("تعذر تسجيل البيع: " + (err && err.message ? err.message : err));
+      }
+    }
+
+    // ---------- KPIs & settings ----------
     function updateKPIs() {
       document.getElementById("kpiProducts").textContent = products.length;
       document.getElementById("kpiStock").textContent = products.reduce((s, p) => s + Number(p.stock || 0), 0);
       document.getElementById("kpiOrders").textContent = orders.length;
-      document.getElementById("kpiSales").textContent = orders.reduce((s, o) => s + Number(o.total || 0), 0) + " ج.م";
+      const allSales = sales.reduce((s, x) => s + Number(x.total || 0), 0);
+      document.getElementById("kpiSales").textContent = money(allSales);
+
+      const today = dayKey(Date.now());
+      const d = new Date();
+      const monthPrefix = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+      const todayTotal = sales.filter(s => dayKey(s.createdAt) === today).reduce((s, x) => s + Number(x.total || 0), 0);
+      const monthTotal = sales.filter(s => dayKey(s.createdAt).startsWith(monthPrefix)).reduce((s, x) => s + Number(x.total || 0), 0);
+      const tEl = document.getElementById("kpiTodaySales");
+      if (tEl) tEl.textContent = money(todayTotal);
+      const mEl = document.getElementById("kpiMonthSales");
+      if (mEl) mEl.textContent = money(monthTotal);
+      const cEl = document.getElementById("kpiSalesCount");
+      if (cEl) cEl.textContent = sales.length;
     }
 
     async function saveSettings() {
-      await db.collection("settings").doc("store").set({
-        storeName: document.getElementById("setStoreName").value.trim() || "ADAM للملابس",
-        whatsappNumber: document.getElementById("setWhatsapp").value.trim(),
-        shippingFee: Number(document.getElementById("setShipping").value || 0),
-        adminPin: document.getElementById("setPin").value.trim() || "1234"
-      });
-      alert("تم حفظ الإعدادات بنجاح!");
+      try {
+        await db.collection("settings").doc("store").set({
+          storeName: document.getElementById("setStoreName").value.trim() || "ADAM للملابس",
+          whatsappNumber: document.getElementById("setWhatsapp").value.trim(),
+          shippingFee: Number(document.getElementById("setShipping").value || 0),
+          adminPin: document.getElementById("setPin").value.trim() || "1234"
+        }, { merge: true });
+        alert("تم حفظ الإعدادات بنجاح!");
+      } catch (e) {
+        alert("تعذر حفظ الإعدادات: " + (e.message || e));
+      }
     }
 
+    // ---------- boot ----------
     renderCategories();
     renderProducts();
     renderCart();
+    renderAdminProducts();
+    renderSalePicker();
+    renderBasket();
+    renderSalesList();
+    renderAdminOrders();
+    updateKPIs();
     lucide.createIcons();
   </script>
 </body>
