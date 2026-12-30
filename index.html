@@ -2,8 +2,21 @@
 <html lang="en" dir="ltr">
 <head>
   <meta charset="UTF-8" />
+  <meta name="google" content="notranslate" />
+  <meta name="robots" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="dark" />
+  <meta name="description" content="ADAM — ملابس رجالي وحريمي وأطفالي. اطلب قطعتك بكود المنتج على واتساب." />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="ADAM" />
+  <meta property="og:title" content="ADAM — The Casual Collection" />
+  <meta property="og:description" content="ملابس رجالي وحريمي وأطفالي. اطلب بكود المنتج على واتساب." />
+  <meta property="og:url" content="https://og9713006-beep.github.io/ADAM-STORE/" />
+  <meta property="og:image" content="https://og9713006-beep.github.io/ADAM-STORE/icon-512.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="icon-512.png" />
+  <link rel="apple-touch-icon" href="icon-512.png" />
+  <meta name="theme-color" content="#0f0e0c" />
   <title>ADAM — The Casual Collection</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@300;400;500;600&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
@@ -171,6 +184,17 @@ body{font-family:'Inter',Helvetica,Arial,sans-serif}
 .ink-cart .row.total b{color:var(--gold);font-weight:400;letter-spacing:.16em}
 .ink-cart .go{width:100%;background:var(--gold);color:#100f0d;padding:14px;font-size:10px;letter-spacing:.22em;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:8px}
 .ink-empty{text-align:center;color:#9d9687;font-size:11px;letter-spacing:.18em;text-transform:uppercase;padding:40px 0}
+
+    /* ADMIN-TEXT-FIX: body colour is bone for the dark storefront, and Tailwind
+       preflight makes form controls inherit it, so the white admin cards showed
+       cream-on-white text. Scope a dark colour to the two light panels only. */
+    #adminModal, #loginModal { color: #18181b !important; }
+    #adminModal input, #adminModal select, #adminModal textarea,
+    #loginModal input, #loginModal select, #loginModal textarea { color: #18181b !important; }
+    #adminModal input::placeholder, #adminModal textarea::placeholder,
+    #loginModal input::placeholder { color: #9ca3af !important; }
+    #adminModal .charcoal-bg, #adminModal .charcoal-bg * { color: #ffffff !important; }
+    #adminModal .charcoal-bg .gold-text { color: #c5a059 !important; }
 
 </style>
 </head>
